@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZAAK BOYS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080d0c;color:white;font-family:Arial;padding:18px;min-height:100vh}
+button,input{font:inherit}
+header{display:flex;align-items:center;gap:12px;margin:12px 0 35px}
+.logo{width:49px;height:49px;background:#c5ff52;color:#101710;border-radius:15px;display:grid;place-items:center;font-size:26px;font-weight:bold}
+.brand{font-size:23px;font-weight:bold;letter-spacing:2px}.brand span{color:#c5ff52}
+.tagline{font-size:11px;color:#84918b;margin-top:5px}
+.page{display:none}.page.active{display:block}
+.card{background:#121b18;border:1px solid #28352e;border-radius:20px;padding:20px;margin-bottom:16px}
+small{color:#c5ff52;letter-spacing:1px}
+h1{font-size:30px;margin:14px 0}h2{font-size:21px;margin:12px 0}
+p{color:#9aa79f;font-size:14px;line-height:1.6;margin-top:6px}
+button{width:100%;padding:15px;border:0;border-radius:12px;background:#c5ff52;color:#101710;font-weight:bold;margin-top:12px}
+button:disabled{opacity:.5}
+.outline{background:transparent;color:#c5ff52;border:1px solid #c5ff52}
+.back{background:#26332c;color:white}.danger{background:#e84949;color:white}
+input{width:100%;padding:14px;margin-top:12px;border-radius:11px;background:#080d0c;border:1px solid #35443a;color:white;outline:none}
+.job{background:#19241e;border:1px solid #344238;padding:17px;border-radius:16px;margin-top:14px}
+.job h3{font-size:19px;margin:9px 0}.job p{margin:7px 0}
+.status{display:inline-block;background:#24452c;color:#c5ff52;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:bold}
+.closed{background:#492323;color:#ffaaaa}
+.section{margin:25px 0 12px}.message{color:#c5ff52;margin-top:12px;font-size:14px}
+.member{border-top:1px solid #344238;padding:12px 0}
+a{color:#c5ff52}footer{text-align:center;color:#68776e;font-size:12px;margin:30px 0}
+</style>
+</head>
+<body>
+<div id="splash" style="position:fixed;inset:0;background:#080d0c;z-index:10;display:flex;align-items:center;justify-content:center;flex-direction:column">
+ <div class="logo" style="width:75px;height:75px;font-size:40px">Z</div>
+ <h2>ZAAK <span style="color:#c5ff52">BOYS</span></h2><p>YOUR WORK, YOUR TEAM</p>
+</div>
+<header><div class="logo">Z</div><div><div class="brand">ZAAK <span>BOYS</span></div><div class="tagline">YOUR WORK, YOUR TEAM</div></div></header>
+
+<div id="home" class="page">
+ <small>WELCOME TO ZAAK BOYS</small><h1>Find Your<br>Next Work.</h1><p>Your team. Your opportunity.</p>
+ <div class="card" style="margin-top:22px"><small>WORK OPPORTUNITIES</small><h2>Ready to work?</h2><p>Find catering jobs and join your team.</p><button onclick="explore()">EXPLORE WORKS →</button></div>
+ <div class="card"><h2>What You Can Do</h2><p>◈ Find Catering Jobs</p><p>◈ Easy Booking</p><p>◈ Manage Your Works</p></div>
+ <button class="outline" onclick="show('adminLogin')">ADMIN LOGIN</button>
+</div>
+
+<div id="choice" class="page"><div class="card"><small>MEMBER ACCESS</small><h1>Welcome!</h1>
+ <button onclick="show('register')">BOY REGISTRATION</button><button class="outline" onclick="show('boyLogin')">BOY LOGIN</button><button class="back" onclick="show('home')">BACK</button></div></div>
+
+<div id="register" class="page"><div class="card"><small>NEW MEMBER</small><h1>Join Our Team.</h1>
+ <input id="regName" placeholder="Full Name"><input id="regPhone" type="tel" maxlength="10" placeholder="10 Digit Mobile Number">
+ <input id="regEmail" type="email" placeholder="Email Address"><input id="regPass" type="password" minlength="6" placeholder="Password (minimum 6 characters)">
+ <button onclick="registerBoy()">CREATE ACCOUNT</button><div id="regMsg" class="message"></div><button class="back" onclick="show('choice')">BACK</button></div></div>
+
+<div id="boyLogin" class="page"><div class="card"><small>MEMBER LOGIN</small><h1>Welcome Back.</h1>
+ <input id="loginEmail" type="email" placeholder="Registered Email"><input id="loginPass" type="password" placeholder="Password">
+ <button onclick="boyLogin()">LOGIN</button><div id="loginMsg" class="message"></div><button class="back" onclick="show('choice')">BACK</button></div></div>
+
+<div id="boyPanel" class="page"><div class="card"><small>BOY DASHBOARD</small><h1 id="boyWelcome">Welcome!</h1><p>Your Username</p><h2 id="boyID" style="color:#c5ff52"></h2>
+ <button onclick="renderMyWorks()">MY WORKS</button><button class="back" onclick="logout()">LOG OUT</button></div>
+ <h2 class="section">AVAILABLE WORKS</h2><div id="availableWorks"></div><div id="myWorks" style="display:none"><h2 class="section">MY BOOKINGS</h2><div id="myWorkList"></div></div></div>
+
+<div id="profileRecovery" class="page"><div class="card"><small>COMPLETE REGISTRATION</small><h1>Finish Your Profile.</h1><p>Your login account exists, but your member details were not saved. Enter them below to finish setup.</p>
+ <input id="recoverName" placeholder="Full Name"><input id="recoverPhone" type="tel" maxlength="10" placeholder="10 Digit Mobile Number">
+ <button onclick="completeProfile()">SAVE MY PROFILE</button><div id="recoverMsg" class="message"></div><button class="back" onclick="logout()">LOG OUT</button></div></div>
+
+<div id="adminLogin" class="page"><div class="card"><small>AUTHORIZED ACCESS</small><h1>Admin Login.</h1>
+ <input id="adminEmail" type="email" placeholder="Admin Email"><input id="adminPass" type="password" placeholder="Admin Password">
+ <button onclick="adminLogin()">LOGIN</button><div id="adminMsg" class="message"></div><button class="back" onclick="show('home')">BACK</button></div></div>
+
+<div id="adminPanel" class="page"><div class="card"><small>ADMIN CONTROL PANEL</small><h1>Welcome Admin.</h1><h2 id="boyCount">0 Registered Boys</h2><h2 id="workCount">0 Total Works</h2><div class="card">
+<h2>QR ATTENDANCE SCANNER</h2>
+<button onclick="startScanner()">START SCANNER</button>
+<button onclick="stopScanner()">STOP SCANNER</button>
+<div id="reader" style="width:100%;margin-top:15px;"></div>
+<div id="scanMessage"></div>
+</div>
+ <button onclick="clearWorkForm();show('addWork')">+ ADD NEW WORK</button><button class="outline" onclick="renderAdmin()">REFRESH PANEL</button><button class="back" onclick="logout()">LOG OUT</button></div>
+ <h2 class="section">ALL WORKS & BOOKINGS</h2><div id="adminWorks"></div><h2 class="section">REGISTERED BOYS</h2><div id="adminBoys"></div></div>
+
+<div id="addWork" class="page"><div class="card"><small>CREATE NEW DUTY</small><h1 id="workHeading">Add Work.</h1>
+ <input id="workPlace" placeholder="Work Place / Hall Name"><label>Work Date</label><input id="workDate" type="date">
+ <input id="reporting" placeholder="Reporting Time (Example: 8:00 AM)"><input id="dutyTime" placeholder="Duty Time (Example: 8 AM - 5 PM)">
+ <input id="wage" type="number" placeholder="Wage (₹)"><input id="mapLink" type="url" placeholder="Google Maps Link">
+ <input id="required" type="number" min="1" placeholder="Required Boys (Example: 26)">
+ <button onclick="saveWork()">SAVE WORK</button><button class="back" onclick="show('adminPanel')">CANCEL</button><div id="workMsg" class="message"></div></div></div>
+
+<footer>© 2026 ZAAK BOYS · YOUR WORK, YOUR TEAM</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig = {
+ apiKey: "AIzaSyC1pe0HHqlOh9TLlfLgMBvGqm9WHHWxF9E",
+ authDomain: "zaak-boys.firebaseapp.com",
+ databaseURL: "https://zaak-boys-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId: "zaak-boys",
+ storageBucket: "zaak-boys.firebasestorage.app",
+ messagingSenderId: "194074860442",
+ appId: "1:194074860442:web:a2a34a2469f23fc8d77823",
+ measurementId: "G-7R1TC85BK9"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.database();
+const ADMIN_UIDS = [
+ "RZ3ymfEkWFaXASMoun0OLoTYei33",
+ "TKQ1foeg7kSPvrDJR59ZpPFNQdG2",
+ "skajVmZuHddi8rcYJ5VMrN84ea23",
+ "cnCduDYggST3fvk8BzNxM0I8e8I3"
+];
+let editingWork=null, currentProfile=null, worksCache={}, boysCache={}, authFlow=false;
+
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function msg(id,t){document.getElementById(id).textContent=t}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function val(id){return document.getElementById(id).value.trim()}
+function isAdmin(){
+ return auth.currentUser && ADMIN_UIDS.includes(auth.currentUser.uid);
+}
+function userPath(uid){return 'boys/'+uid}
+function workArray(){return Object.values(worksCache||{}).sort((a,b)=>(a.date||'').localeCompare(b.date||''))}
+function bookingArray(w){return Object.keys(w.bookings||{})}
+
+async function explore(){
+ if(!auth.currentUser){show('choice');return}
+ if(isAdmin()){await renderAdmin();show('adminPanel');return}
+ await loadMyProfile();openBoy()
+}
+async function makeBoyProfile(uid,name,phone,email){
+ const existing=await db.ref('phoneIndex/'+phone).once('value');
+ if(existing.exists() && existing.val()!==uid)throw new Error('This mobile number is already registered.');
+ const tx=await db.ref('meta/nextBoy').transaction(n=>(n||1001)+1);
+ if(!tx.committed)throw new Error('Could not create Boy ID. Please try again.');
+ const username='ZB'+String(Number(tx.snapshot.val())-1);
+ const profile={name,phone,email,username,createdAt:firebase.database.ServerValue.TIMESTAMP};
+ const updates={};updates['boys/'+uid]=profile;updates['phoneIndex/'+phone]=uid;
+ await db.ref().update(updates);
+ currentProfile=profile;
+ return profile;
+}
+async function registerBoy(){
+ const name=val('regName'),phone=val('regPhone'),email=val('regEmail'),password=val('regPass');
+ if(name.length<2){msg('regMsg','Enter your full name.');return}
+ if(!/^[0-9]{10}$/.test(phone)){msg('regMsg','Enter a valid 10 digit number.');return}
+ if(!email||password.length<6){msg('regMsg','Enter email and a password of at least 6 characters.');return}
+ msg('regMsg','Creating account...');authFlow=true;
+ try{
+  const cred=await auth.createUserWithEmailAndPassword(email,password);
+  await makeBoyProfile(cred.user.uid,name,phone,email);
+  openBoy();
+ }catch(e){msg('regMsg',friendly(e));}
+ finally{authFlow=false;}
+}
+async function boyLogin(){
+ const email=val('loginEmail'),password=val('loginPass');
+ if(!email||!password){msg('loginMsg','Enter email and password.');return}
+ msg('loginMsg','Logging in...');authFlow=true;
+ try{
+  const c=await auth.signInWithEmailAndPassword(email,password);
+  if(ADMIN_UIDS.includes(c.user.uid)){msg('loginMsg','This is the Admin account. Use Admin Login.');await auth.signOut();return}
+  try{await loadMyProfile();openBoy();}
+  catch(e){if(String(e.message).includes('Profile not found')){document.getElementById('recoverName').value='';document.getElementById('recoverPhone').value='';msg('recoverMsg','Please complete your profile.');show('profileRecovery');}else throw e;}
+ }catch(e){msg('loginMsg',friendly(e));}
+ finally{authFlow=false;}
+}
+async function completeProfile(){
+ const name=val('recoverName'),phone=val('recoverPhone');
+ if(!auth.currentUser){msg('recoverMsg','Please log in again.');show('boyLogin');return}
+ if(name.length<2){msg('recoverMsg','Enter your full name.');return}
+ if(!/^[0-9]{10}$/.test(phone)){msg('recoverMsg','Enter a valid 10 digit number.');return}
+ msg('recoverMsg','Saving your profile...');
+ try{await makeBoyProfile(auth.currentUser.uid,name,phone,auth.currentUser.email||'');await watchData();openBoy();}
+ catch(e){msg('recoverMsg',friendly(e));}
+}
+async function adminLogin(){
+ const email=val('adminEmail'),password=val('adminPass');
+ if(!email||!password){msg('adminMsg','Enter Admin email and password.');return}
+ msg('adminMsg','Checking Admin account...');authFlow=true;
+ try{const c=await auth.signInWithEmailAndPassword(email,password);if(!ADMIN_UIDS.includes(c.user.uid)){await auth.signOut();msg('adminMsg','This account is not the authorized Admin.');return}await renderAdmin();show('adminPanel')}
+ catch(e){msg('adminMsg',friendly(e));}
+ finally{authFlow=false;}
+}
+function friendly(e){const m=e&&e.code;return ({'auth/email-already-in-use':'This email is already registered.','auth/invalid-email':'Invalid email address.','auth/weak-password':'Password must be at least 6 characters.','auth/invalid-credential':'Incorrect email or password.','auth/network-request-failed':'Internet connection failed.','auth/too-many-requests':'Too many attempts. Try again later.'}[m]||e.message||'Something went wrong.')}
+async function loadMyProfile(){
+ const s=await db.ref(userPath(auth.currentUser.uid)).once('value');currentProfile=s.val();
+ if(!currentProfile)throw new Error('Profile not found. Contact Admin.');
+}
+function openBoy(){
+ if(!currentProfile)return;
+ document.getElementById('boyWelcome').textContent='Hello, '+currentProfile.name;
+ document.getElementById('boyID').textContent=currentProfile.username;
+ show('boyPanel');renderAvailable();document.getElementById('myWorks').style.display='none';
+}
+async function watchData(){
+ db.ref('works').on('value',s=>{worksCache=s.val()||{};if(document.getElementById('boyPanel').classList.contains('active'))renderAvailable();if(document.getElementById('adminPanel').classList.contains('active'))renderAdmin()});
+ if(isAdmin())db.ref('boys').on('value',s=>{boysCache=s.val()||{};if(document.getElementById('adminPanel').classList.contains('active'))renderAdmin()});
+}
+function clearWorkForm(){editingWork=null;['workPlace','workDate','reporting','dutyTime','wage','mapLink','required'].forEach(x=>document.getElementById(x).value='');document.getElementById('workHeading').textContent='Add Work.';msg('workMsg','')}
+
+async function saveWork(){
+ if(!isAdmin()){
+  msg('workMsg','Admin access required.');
+  return;
+ }
+
+ const place=val('workPlace');
+ const date=val('workDate');
+ const reporting=val('reporting');
+ const time=val('dutyTime');
+ const wage=Number(val('wage'));
+ const map=val('mapLink');
+ const required=Number(val('required'));
+
+ if(!place||!date||!reporting||!time||wage<=0||required<1){
+  msg('workMsg','Please fill all required fields correctly.');
+  return;
+ }
+
+ if(map&&!/^https?:\/\//i.test(map)){
+  msg('workMsg','Enter a valid map URL.');
+  return;
+ }
+
+ const id=editingWork||('W'+Date.now());
+ const old=worksCache[id]||{};
+
+ try{
+  msg('workMsg','Saving work...');
+
+  await db.ref('works/'+id).update({
+   id,
+   place,
+   date,
+   reporting,
+   time,
+   wage,
+   map,
+   required,
+   createdAt:old.createdAt||firebase.database.ServerValue.TIMESTAMP
+  });
+
+  if(!editingWork){
+  msg('workMsg','Creating attendance Google Sheet...');
+
+  const idToken = await auth.currentUser.getIdToken();
+
+  const result = await new Promise((resolve,reject)=>{
+    const callback = 'zaakCallback_' + Date.now();
+    const script = document.createElement('script');
+
+    const timer = setTimeout(()=>{
+      delete window[callback];
+      script.remove();
+      reject(new Error('Google Script timeout. Try again.'));
+    },30000);
+
+    window[callback] = (data)=>{
+      clearTimeout(timer);
+      delete window[callback];
+      script.remove();
+      resolve(data);
+    };
+
+    const params = new URLSearchParams({
+      action:'createSheet',
+      workId:id,
+      idToken:idToken,
+      callback:callback
+    });
+
+    script.src =
+  'https://script.google.com/macros/s/AKfycbz_aizqSIGYlFlPreLkaGWEGm6_DlogNB9-Gts_n-h-R7PR6T1VCA8YkuwV0nVjaROq/exec?' +
+      params.toString();
+
+    script.onerror = ()=>{
+      clearTimeout(timer);
+      delete window[callback];
+      reject(new Error('Google Script connection failed.'));
+    };
+
+    document.body.appendChild(script);
+  });
+
+  if(!result.success){
+    throw new Error(result.message || 'Google Sheet creation failed.');
+  }
+
+  alert('Google Sheet created successfully!');
+  }
+
+  editingWork=null;
+  msg('workMsg','Work saved successfully!');
+  await renderAdmin();
+  setTimeout(()=>show('adminPanel'),500);
+
+ }catch(e){
+  msg('workMsg','Error: '+e.message);
+ }
+}
+                                                                                                                                                                                                                                         
+async function renderAdmin(){
+ if(!isAdmin())return;
+ const [ws,bs]=await Promise.all([db.ref('works').once('value'),db.ref('boys').once('value')]);
+ worksCache=ws.val()||{};boysCache=bs.val()||{};
+ const list=workArray();document.getElementById('boyCount').textContent=Object.keys(boysCache).length+' Registered Boys';document.getElementById('workCount').textContent=list.length+' Total Works';
+ const box=document.getElementById('adminWorks');box.innerHTML='';
+ if(!list.length)box.textContent='No works added yet.';
+ list.forEach(w=>{
+  const booked=bookingArray(w),closed=booked.length>=Number(w.required);
+  const div=document.createElement('div');div.className='job';
+  div.innerHTML='<small>'+(closed?'CLOSED':'OPEN')+'</small><h3>'+esc(w.place)+'</h3>'+
+  ['Date: '+w.date,'Reporting: '+w.reporting,'Duty Time: '+w.time,'Wage: ₹'+w.wage,'Required Boys: '+w.required,'Booked: '+booked.length+'/'+w.required].map(x=>'<p>'+esc(x)+'</p>').join('');
+  if(w.map)div.innerHTML+='<p><a target="_blank" rel="noopener" href="'+esc(w.map)+'">OPEN GOOGLE MAPS</a></p>';
+  div.innerHTML+='<p><b>BOOKED BOYS ('+booked.length+')</b></p>';
+  booked.forEach(uid=>{const b=boysCache[uid];if(b)div.innerHTML+='<p>'+esc(b.name)+' - '+esc(b.username)+' - '+esc(b.phone)+'</p>'});
+  const edit=document.createElement('button');edit.className='outline';edit.textContent='EDIT WORK';edit.onclick=()=>editWork(w.id);div.appendChild(edit);
+  const del=document.createElement('button');del.className='danger';del.textContent='DELETE WORK';del.onclick=()=>deleteWork(w.id);div.appendChild(del);box.appendChild(div);
+ });
+ const mb=document.getElementById('adminBoys');mb.innerHTML='';
+ Object.entries(boysCache).forEach(([uid,b])=>{const d=document.createElement('div');d.className='member';const p=document.createElement('p');p.textContent=b.name+' | '+b.username+' | '+b.phone;d.appendChild(p);const btn=document.createElement('button');btn.className='danger';btn.textContent='KICK BOY';btn.onclick=()=>kickBoy(uid);d.appendChild(btn);mb.appendChild(d)});
+}
+function editWork(id){const w=worksCache[id];if(!w)return;editingWork=id;document.getElementById('workHeading').textContent='Edit Work.';for(const [field,key] of Object.entries({workPlace:'place',workDate:'date',reporting:'reporting',dutyTime:'time',wage:'wage',mapLink:'map',required:'required'}))document.getElementById(field).value=w[key]??'';show('addWork')}
+async function deleteWork(id){if(!confirm('Delete this work and all its bookings?'))return;try{await db.ref('works/'+id).remove();await renderAdmin()}catch(e){alert(friendly(e))}}
+async function kickBoy(uid){if(!confirm('Remove this Boy?'))return;try{const b=boysCache[uid];const updates={};updates['boys/'+uid]=null;if(b&&b.phone)updates['phoneIndex/'+b.phone]=null;await db.ref().update(updates);await renderAdmin()}catch(e){alert(friendly(e))}}
+function renderAvailable(){
+ const box=document.getElementById('availableWorks');box.innerHTML='';const list=workArray();
+ if(!list.length){box.textContent='No work available right now.';return}
+ list.forEach(w=>{
+  const count=bookingArray(w).length,closed=count>=Number(w.required),uid=auth.currentUser.uid,booked=!!(w.bookings&&w.bookings[uid]);
+  const div=document.createElement('div');div.className='job';div.innerHTML='<span class="status '+(closed?'closed':'')+'">'+(closed?'CLOSED':'OPEN')+'</span><h3>'+esc(w.place)+'</h3>'+
+  ['Date: '+w.date,'Reporting: '+w.reporting,'Duty Time: '+w.time,'Wage: ₹'+w.wage,'Seats: '+count+'/'+w.required,'Remaining: '+Math.max(0,w.required-count)].map(x=>'<p>'+esc(x)+'</p>').join('');
+  if(w.map)div.innerHTML+='<p><a target="_blank" rel="noopener" href="'+esc(w.map)+'">VIEW GOOGLE MAP LOCATION</a></p>';
+  const btn=document.createElement('button');btn.textContent=booked?'ALREADY BOOKED':closed?'WORK CLOSED':'BOOK THIS WORK';btn.className=booked||closed?'outline':'';btn.disabled=booked||closed;btn.onclick=()=>bookWork(w.id);div.appendChild(btn);box.appendChild(div);
+ });
+}
+
+async function bookWork(id){
+ const uid=auth.currentUser.uid;
+
+ try{
+  const wref=db.ref('works/'+id);
+  const snap=await wref.once('value');
+  const w=snap.val();
+
+  if(!w){alert('Work not found.');return}
+
+  const count=bookingArray(w).length;
+
+  if(w.bookings&&w.bookings[uid]){
+   alert('Already booked.');
+   return;
+  }
+
+  if(count>=Number(w.required)){
+   alert('Work is closed.');
+   return;
+  }
+
+  await wref.child('bookings/'+uid).set(true);
+renderAvailable();
+  const qrResult=await attendanceRequest('registerQR',id);
+
+  const qrBox=document.getElementById('boyQR');
+  if(qrBox) qrBox.remove();
+
+  const box=document.createElement('div');
+  box.id='boyQR';
+  box.className='job';
+  box.innerHTML='<h3>YOUR WORK QR CODE</h3><p>Show this QR to Admin at the work location.</p>';
+
+  const qr=document.createElement('div');
+  qr.style.margin='15px auto';
+  qr.style.width='fit-content';
+  box.appendChild(qr);
+
+  new QRCode(qr,{
+   text:qrResult.token,
+   width:220,
+   height:220
+  });
+
+  document.getElementById('availableWorks').prepend(box);
+
+  alert('Booking request recorded.');
+
+  
+
+ }catch(e){
+  alert(friendly(e));
+ }
+}
+
+async function attendanceRequest(action,workId){
+ const idToken=await auth.currentUser.getIdToken();
+
+ return await new Promise((resolve,reject)=>{
+  const callback='zaakQR_'+Date.now();
+  const script=document.createElement('script');
+
+  const timer=setTimeout(()=>{
+   delete window[callback];
+   script.remove();
+   reject(new Error('Attendance server timeout.'));
+  },30000);
+
+  window[callback]=(data)=>{
+   clearTimeout(timer);
+   delete window[callback];
+   script.remove();
+
+   if(data.success){
+    resolve(data);
+   }else{
+    reject(new Error(data.message||'QR request failed.'));
+   }
+  };
+
+  const params=new URLSearchParams({
+   action:action,
+   workId:workId,
+   idToken:idToken,
+   callback:callback
+  });
+
+  script.src='https://script.google.com/macros/s/AKfycbz_aizqSIGYlFlPreLkaGWEGm6_DlogNB9-Gts_n-h-R7PR6T1VCA8YkuwV0nVjaROq/exec?'+params.toString();
+
+  script.onerror=()=>{
+   clearTimeout(timer);
+   delete window[callback];
+   reject(new Error('Google Script connection failed.'));
+  };
+
+  document.body.appendChild(script);
+ });
+}
+
+async function renderMyWorks(){
+ const uid=auth.currentUser.uid,box=document.getElementById('myWorkList');box.innerHTML='';
+ const list=workArray().filter(w=>w.bookings&&w.bookings[uid]);
+ if(!list.length)box.textContent='You have no bookings yet.';
+ list.forEach(w=>{const d=document.createElement('div');d.className='job';d.innerHTML='<h3>'+esc(w.place)+'</h3><p>Date: '+esc(w.date)+' | Reporting: '+esc(w.reporting)+'</p>';box.appendChild(d)});
+ document.getElementById('myWorks').style.display='block';document.getElementById('myWorks').scrollIntoView({behavior:'smooth'});
+}
+async function logout(){try{await auth.signOut()}catch(e){}currentProfile=null;show('home')}
+auth.onAuthStateChanged(async user=>{
+ if(authFlow)return;
+ if(!user){currentProfile=null;show('home');return}
+ try{
+  if(ADMIN_UIDS.includes(user.uid)){await watchData();if(!document.getElementById('adminPanel').classList.contains('active'))show('home')}
+  else{
+   await watchData();
+   try{await loadMyProfile();openBoy();}
+   catch(e){if(String(e.message).includes('Profile not found')){msg('recoverMsg','Your account is signed in. Complete your profile below.');show('profileRecovery');}else{console.error(e);alert(friendly(e));}}
+  }
+ }catch(e){console.error(e);alert(friendly(e));}
+});
+ let attendanceScanner = null;
+
+async function startScanner(){
+ if(!isAdmin()){
+  alert('Admin access required.');
+  return;
+ }
+
+ if(typeof Html5Qrcode === 'undefined'){
+  alert('Scanner library not loaded. Refresh the app.');
+  return;
+ }
+
+ const message=document.getElementById('scanMessage');
+ message.textContent='Starting camera...';
+
+ try{
+  if(!attendanceScanner){
+   attendanceScanner=new Html5Qrcode('reader');
+  }
+
+  await attendanceScanner.start(
+   {facingMode:'environment'},
+   {fps:10,qrbox:{width:250,height:250}},
+   async function(decodedText){
+    await stopScanner();
+
+    try{
+     const idToken=await auth.currentUser.getIdToken();
+
+     const result=await new Promise((resolve,reject)=>{
+      const callback='zaakScan_'+Date.now();
+      const script=document.createElement('script');
+
+      const timer=setTimeout(()=>{
+       delete window[callback];
+       script.remove();
+       reject(new Error('Server timeout.'));
+      },30000);
+
+      window[callback]=(data)=>{
+       clearTimeout(timer);
+       delete window[callback];
+       script.remove();
+
+       if(data.success) resolve(data);
+       else reject(new Error(data.message||'Scan failed.'));
+      };
+
+      const params=new URLSearchParams({
+       action:'scan',
+       token:decodedText,
+       idToken:idToken,
+       callback:callback
+      });
+
+      script.src='https://script.google.com/macros/s/AKfycbz_aizqSIGYlFlPreLkaGWEGm6_DlogNB9-Gts_n-h-R7PR6T1VCA8YkuwV0nVjaROq/exec?'+params.toString();
+
+      script.onerror=()=>{
+       clearTimeout(timer);
+       delete window[callback];
+       reject(new Error('Connection failed.'));
+      };
+
+      document.body.appendChild(script);
+     });
+
+     message.textContent=result.name+' - '+result.status+' SUCCESS';
+
+    }catch(e){
+     message.textContent=e.message;
+    }
+   }
+  );
+
+  message.textContent='Camera ready. Scan a QR code.';
+
+ }catch(e){
+  message.textContent='Camera error: '+String(e);
+ }
+}
+
+async function stopScanner(){
+ if(attendanceScanner){
+  try{
+   if(attendanceScanner.isScanning){
+    await attendanceScanner.stop();
+   }
+   await attendanceScanner.clear();
+  }catch(e){}
+ }
+         } 
+setTimeout(()=>{document.getElementById('splash').style.display='none';if(!auth.currentUser)show('home')},1800);
+</script>
+<script src="https://unpkg.com/html5-qrcode"></script> 
+</body>
+</html>
